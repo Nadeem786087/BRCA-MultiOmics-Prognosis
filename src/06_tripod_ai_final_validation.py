@@ -50,10 +50,15 @@ all_tcga_ids = train_ids + test_ids
 # Extract Disease-Specific Survival (DSS) in METABRIC if available
 raw_meta_pat = pd.read_csv("data/raw/brca_metabric/data_clinical_patient.txt", sep="\t", comment="#").set_index("PATIENT_ID")
 raw_meta_pat = raw_meta_pat.loc[meta_clin.index]
-if "VITAL_STATUS" in raw_meta_pat.columns:
-    meta_clin["DSS"] = (raw_meta_pat["VITAL_STATUS"].astype(str) == "Died of Disease").astype(int)
-else:
-    meta_clin["DSS"] = meta_clin["OS"]
+if "VITAL_STATUS" not in raw_meta_pat:
+    raise ValueError("Cannot derive DSS without cause-specific status.")
+status = raw_meta_pat["VITAL_STATUS"].astype("string").str.strip()
+allowed = {"Living", "Died of Disease", "Died of Other Causes"}
+if not status.isin(allowed).all():
+    raise ValueError("Review missing or unknown cause of death against the codebook before DSS analysis.")
+meta_clin["DSS"] = status.eq("Died of Disease").astype(int)
+if not 0 < meta_clin["DSS"].sum() < len(meta_clin):
+    raise ValueError("Check DSS mapping and event counts.")
 print(f"METABRIC Breast-Cancer-Specific Deaths (DSS): {meta_clin['DSS'].sum()} / {len(meta_clin)} ({meta_clin['DSS'].mean()*100:.1f}%)")
 
 # 2. Extract GISTIC2 CNA + SNV + Sample-Normalized Protein-Coding mRNA + Hallmark Pathways
