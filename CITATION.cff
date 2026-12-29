@@ -1,6 +1,6 @@
 ﻿cff-version: 1.2.0
 message: "If you use this software or multi-omics survival benchmark, please cite it as below."
-title: "BRCA-MultiOmics-Prognosis: TRIPOD+AI Compliant Multi-Omics Survival Modeling Across 3,186 Breast Cancer Patients"
+title: "BRCA-MultiOmics-Prognosis: Breast cancer prognosis across cohorts"
 authors:
   - family-names: "Nadeem"
     given-names: "Muhammad"
